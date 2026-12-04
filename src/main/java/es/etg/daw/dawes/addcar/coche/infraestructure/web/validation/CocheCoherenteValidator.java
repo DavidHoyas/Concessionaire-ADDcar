@@ -7,7 +7,7 @@ import jakarta.validation.ConstraintValidatorContext;
 import es.etg.daw.dawes.addcar.coche.domain.model.Combustion;
 import es.etg.daw.dawes.addcar.coche.domain.model.Estado;
 import es.etg.daw.dawes.addcar.coche.domain.model.Transmision;
-import es.etg.daw.dawes.addcar.coche.infraestructure.web.mvc.dto.CocheRequest;
+import es.etg.daw.dawes.addcar.coche.infraestructure.web.rest.dto.CocheRequest;
 
 public class CocheCoherenteValidator implements ConstraintValidator<CocheCoherente, CocheRequest> {
 

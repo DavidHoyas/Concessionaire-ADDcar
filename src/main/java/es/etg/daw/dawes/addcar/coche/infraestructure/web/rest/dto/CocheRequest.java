@@ -1,4 +1,4 @@
-package es.etg.daw.dawes.addcar.coche.infraestructure.web.mvc.dto;
+package es.etg.daw.dawes.addcar.coche.infraestructure.web.rest.dto;
 
 import java.math.BigDecimal;
 import jakarta.validation.constraints.DecimalMax;

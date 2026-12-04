@@ -1,65 +1,76 @@
 package es.etg.daw.dawes.addcar.common.infraestructure.web.error;
 
 import java.time.LocalDateTime;
-import org.springframework.http.MediaType;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.ControllerAdvice;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
+import org.springframework.http.ProblemDetail;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
-import org.springframework.web.util.HtmlUtils;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import es.etg.daw.dawes.addcar.coche.domain.error.CocheInvalidoException;
 import es.etg.daw.dawes.addcar.coche.domain.error.EntityNotFoundException;
 
-@ControllerAdvice
+@RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    private final MessageSource messageSource;
+
+    public GlobalExceptionHandler(MessageSource messageSource) {
+        this.messageSource = messageSource;
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ProblemDetail handleValidationExceptions(MethodArgumentNotValidException ex) {
+        Map<String, List<String>> errors = new HashMap<>();
+
+        ex.getBindingResult().getFieldErrors().forEach(error ->
+                errors.computeIfAbsent(error.getField(), key -> new ArrayList<>())
+                        .add(error.getDefaultMessage()));
+
+        ProblemDetail problem = buildProblem(ApiError.VALIDATION);
+        problem.setProperty("errors", errors);
+        return problem;
+    }
+
     @ExceptionHandler(EntityNotFoundException.class)
-    public ResponseEntity<String> handleEntityNotFound(EntityNotFoundException ex) {
-        return buildResponse(HttpStatus.NOT_FOUND, "Recurso no encontrado", ex.getMessage());
+    public ProblemDetail handleEntityNotFound(EntityNotFoundException ex) {
+        ProblemDetail problem = buildProblem(ApiError.NOT_FOUND);
+        problem.setProperty("reason", ex.getMessage());
+        return problem;
     }
 
     @ExceptionHandler(CocheInvalidoException.class)
-    public ResponseEntity<String> handleCocheInvalido(CocheInvalidoException ex) {
-        return buildResponse(HttpStatus.BAD_REQUEST, "Operación no válida", ex.getMessage());
+    public ProblemDetail handleCocheInvalido(CocheInvalidoException ex) {
+        ProblemDetail problem = buildProblem(ApiError.INVALID_OPERATION);
+        problem.setProperty("reason", ex.getMessage());
+        return problem;
     }
 
-    private ResponseEntity<String> buildResponse(HttpStatus status, String titulo, String mensaje) {
-        CustomResponse cr = new CustomResponse(LocalDateTime.now(), status, mensaje);
-
-        return ResponseEntity
-                .status(cr.getStatus())
-                .contentType(MediaType.TEXT_HTML)
-                .body(buildErrorHtml(cr, titulo));
+    @ExceptionHandler(NullPointerException.class)
+    public ProblemDetail nullPointerHandler(NullPointerException ex) {
+        return buildProblem(ApiError.INTERNAL);
     }
 
-    private String buildErrorHtml(CustomResponse cr, String titulo) {
-        return """
-                <!DOCTYPE html>
-                <html lang="es">
-                <head>
-                    <meta charset="UTF-8">
-                    <title>%s</title>
-                </head>
-                <body>
-                    <div class="card">
-                        <h1>Se ha producido un error</h1>
-                        <dl>
-                            <dt>Fecha</dt>
-                            <dd>%s</dd>
-                            <dt>Código</dt>
-                            <dd>%s - %s</dd>
-                            <dt>Mensaje</dt>
-                            <dd>%s</dd>
-                        </dl>
-                    </div>
-                </body>
-                </html>
-                """.formatted(
-                HtmlUtils.htmlEscape(titulo),
-                HtmlUtils.htmlEscape(String.valueOf(cr.getDate())),
-                cr.getStatus().value(),
-                HtmlUtils.htmlEscape(cr.getStatus().getReasonPhrase()),
-                HtmlUtils.htmlEscape(cr.getMessage()));
+    @ExceptionHandler(Exception.class)
+    public ProblemDetail handleGenericException(Exception ex) {
+        return buildProblem(ApiError.GENERIC);
+    }
+
+    private ProblemDetail buildProblem(ApiError error) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                error.getStatus(), getMessage(error.getDetailKey()));
+        problem.setTitle(getMessage(error.getTitleKey()));
+        problem.setProperty("timestamp", LocalDateTime.now());
+        return problem;
+    }
+
+    private String getMessage(String key) {
+        return messageSource.getMessage(key, null, LocaleContextHolder.getLocale());
     }
 }
