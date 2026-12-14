@@ -1,4 +1,4 @@
-package es.etg.daw.dawes.addcar.coche.infrastructure.web.mvc.dto;
+package es.etg.daw.dawes.addcar.coche.infrastructure.web.rest.dto;
 
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
