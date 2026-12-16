@@ -10,11 +10,13 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.context.MessageSource;
 import org.springframework.validation.FieldError;
 import org.springframework.context.i18n.LocaleContextHolder;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
-import es.etg.daw.dawes.addcar.coche.domain.error.EntityNotFoundException;
+import es.etg.daw.dawes.addcar.common.domain.error.EntityNotFoundException;
 
 @Slf4j
 @RestControllerAdvice
@@ -42,6 +44,11 @@ public class GlobalExceptionHandler {
     ProblemDetail pd = buildProblem(ApiError.VALIDATION);
     pd.setProperty(PROP_ERRORS, errors);
     return pd;
+  }
+
+  @ExceptionHandler({ HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class })
+  public ProblemDetail handleBadRequest(Exception ex) {
+    return buildProblem(ApiError.BAD_REQUEST);
   }
 
   @ExceptionHandler(EntityNotFoundException.class)

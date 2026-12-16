@@ -14,7 +14,7 @@ import java.lang.annotation.RetentionPolicy;
 @Constraint(validatedBy = CocheCoherenteValidator.class)
 public @interface CocheCoherente {
 
-    public static final String MENSAJE = "Los datos del coche no son coherentes entre sí";
+    public static final String MENSAJE = "{coche.valid.coherente.default}";
 
     String message() default MENSAJE;
 

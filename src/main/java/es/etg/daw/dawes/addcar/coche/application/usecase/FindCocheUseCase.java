@@ -13,12 +13,7 @@ public class FindCocheUseCase {
     private final CocheRepository cocheRepository;
 
     public List<Coche> findAll() {
-        List<Coche> coches = cocheRepository.getAll();
-
-        if (coches.isEmpty())
-            throw new CocheNotFoundException();
-
-        return coches;
+        return cocheRepository.getAll();
     }
 
     public Coche findById(int id) {

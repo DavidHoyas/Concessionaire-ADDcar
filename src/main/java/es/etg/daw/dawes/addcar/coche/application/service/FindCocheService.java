@@ -16,4 +16,8 @@ public class FindCocheService {
     public List<Coche> findAll() {
         return findCocheUseCase.findAll();
     }
+
+    public Coche findById(int id) {
+        return findCocheUseCase.findById(id);
+    }
 }

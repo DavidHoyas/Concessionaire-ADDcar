@@ -33,25 +33,18 @@ public class Coche {
     public EtiquetaAmbiental getEtiquetaAmbiental() {
         return switch (combustion) {
             case ELECTRICO -> EtiquetaAmbiental.CERO;
-            case HIBRIDO, GLP, GNC -> anio >= ANIO_ECO_HIBRIDO ? EtiquetaAmbiental.ECO : etiquetaGasolina();
-            case GASOLINA -> etiquetaGasolina();
-            case DIESEL -> etiquetaDiesel();
+            case HIBRIDO, GLP, GNC -> anio >= ANIO_ECO_HIBRIDO
+                    ? EtiquetaAmbiental.ECO
+                    : etiquetaPorAnio(ANIO_GASOLINA_C, ANIO_GASOLINA_B);
+            case GASOLINA -> etiquetaPorAnio(ANIO_GASOLINA_C, ANIO_GASOLINA_B);
+            case DIESEL -> etiquetaPorAnio(ANIO_DIESEL_C, ANIO_DIESEL_B);
         };
     }
 
-    private EtiquetaAmbiental etiquetaGasolina() {
-        if (anio >= ANIO_GASOLINA_C) {
+    private EtiquetaAmbiental etiquetaPorAnio(int anioC, int anioB) {
+        if (anio >= anioC) {
             return EtiquetaAmbiental.C;
-        } else if (anio >= ANIO_GASOLINA_B) {
-            return EtiquetaAmbiental.B;
-        }
-        return EtiquetaAmbiental.SIN_ETIQUETA;
-    }
-
-    private EtiquetaAmbiental etiquetaDiesel() {
-        if (anio >= ANIO_DIESEL_C) {
-            return EtiquetaAmbiental.C;
-        } else if (anio >= ANIO_DIESEL_B) {
+        } else if (anio >= anioB) {
             return EtiquetaAmbiental.B;
         }
         return EtiquetaAmbiental.SIN_ETIQUETA;

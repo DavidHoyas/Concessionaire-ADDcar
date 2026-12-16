@@ -5,11 +5,13 @@ import org.springframework.http.HttpStatus;
 public enum ApiError {
 
     VALIDATION(HttpStatus.BAD_REQUEST, ApiError.PREFIX_VALIDATION),
+    BAD_REQUEST(HttpStatus.BAD_REQUEST, ApiError.PREFIX_BAD_REQUEST),
     NOT_FOUND(HttpStatus.NOT_FOUND, ApiError.PREFIX_NOT_FOUND),
     INTERNAL(HttpStatus.INTERNAL_SERVER_ERROR, ApiError.PREFIX_INTERNAL),
     GENERIC(HttpStatus.INTERNAL_SERVER_ERROR, ApiError.PREFIX_GENERIC);
 
     private static final String PREFIX_VALIDATION = "error.validation";
+    private static final String PREFIX_BAD_REQUEST = "error.bad_request";
     private static final String PREFIX_NOT_FOUND = "error.not_found";
     private static final String PREFIX_INTERNAL = "error.internal";
     private static final String PREFIX_GENERIC = "error.generic";

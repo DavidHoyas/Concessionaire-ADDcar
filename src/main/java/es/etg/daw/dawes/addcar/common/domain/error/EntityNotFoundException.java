@@ -1,4 +1,4 @@
-package es.etg.daw.dawes.addcar.coche.domain.error;
+package es.etg.daw.dawes.addcar.common.domain.error;
 
 public class EntityNotFoundException extends RuntimeException {
 

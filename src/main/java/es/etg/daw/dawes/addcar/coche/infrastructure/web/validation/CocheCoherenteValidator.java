@@ -3,6 +3,7 @@ package es.etg.daw.dawes.addcar.coche.infrastructure.web.validation;
 import java.time.Year;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
+import org.hibernate.validator.constraintvalidation.HibernateConstraintValidatorContext;
 
 import es.etg.daw.dawes.addcar.coche.domain.model.Combustion;
 import es.etg.daw.dawes.addcar.coche.domain.model.Transmision;
@@ -15,16 +16,20 @@ public class CocheCoherenteValidator implements ConstraintValidator<CocheCoheren
     private static final String CAMPO_CV = "cv";
     private static final String CAMPO_ANIO = "anio";
 
-    private static final String TRANSMISION_ELECTRICO = "Un coche eléctrico solo puede ser automático";
-    private static final String CILINDRADA_ELECTRICO = "Un coche eléctrico no tiene cilindrada (debe ser 0)";
-    private static final String CILINDRADA_NO_ELECTRICO = "Si no es eléctrico, la cilindrada debe ser mayor que 0";
-    private static final String CV_POR_LITRO = "La potencia es demasiado alta para esa cilindrada (máximo %d CV por litro)";
-    private static final String ANIO_FUTURO = "El año no puede ser futuro";
+    private static final String PARAM_MAX = "max";
+
+    private static final String TRANSMISION_ELECTRICO = "{coche.valid.coherente.transmision_electrico}";
+    private static final String CILINDRADA_ELECTRICO = "{coche.valid.coherente.cilindrada_electrico}";
+    private static final String CILINDRADA_NO_ELECTRICO = "{coche.valid.coherente.cilindrada_no_electrico}";
+    private static final String CV_POR_LITRO = "{coche.valid.coherente.cv_por_litro}";
+    private static final String ANIO_FUTURO = "{coche.valid.coherente.anio_futuro}";
     private static final int CV_MAX_POR_LITRO = 250;
 
     @Override
     public boolean isValid(CocheRequest c, ConstraintValidatorContext ctx) {
         ctx.disableDefaultConstraintViolation();
+        ctx.unwrap(HibernateConstraintValidatorContext.class)
+                .addMessageParameter(PARAM_MAX, CV_MAX_POR_LITRO);
         boolean valido = true;
 
         if (c.combustion() == Combustion.ELECTRICO) {
@@ -37,7 +42,7 @@ public class CocheCoherenteValidator implements ConstraintValidator<CocheCoheren
                 valido = error(ctx, CAMPO_CILINDRADA, CILINDRADA_NO_ELECTRICO);
 
             } else if (c.combustion() != Combustion.HIBRIDO && c.cv() > c.cilindrada() * CV_MAX_POR_LITRO) {
-                valido = error(ctx, CAMPO_CV, CV_POR_LITRO.formatted(CV_MAX_POR_LITRO));
+                valido = error(ctx, CAMPO_CV, CV_POR_LITRO);
             }
         }
 
