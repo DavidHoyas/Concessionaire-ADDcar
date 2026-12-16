@@ -1,43 +1,59 @@
 package es.etg.daw.dawes.addcar.coche.domain.model;
 
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
+import lombok.Builder;
+import lombok.AllArgsConstructor;
 
 @Data
-@AllArgsConstructor
 @Builder
+@AllArgsConstructor
 public class Coche {
+
+    private static final int ANIO_ECO_HIBRIDO = 2006;
+    private static final int ANIO_GASOLINA_C = 2006;
+    private static final int ANIO_GASOLINA_B = 2000;
+    private static final int ANIO_DIESEL_C = 2015;
+    private static final int ANIO_DIESEL_B = 2005;
 
     private int id;
     private String marca;
     private String modelo;
     private String foto;
-    private BigDecimal precio;
+    private double precio;
     private int anio;
-    private int kilometros;
     private Combustion combustion;
     private Transmision transmision;
     private Traccion traccion;
     private TipoCarroceria tipoCarroceria;
-    private Estado estado;
     private String color;
-    private int puertas;
-    private int plazas;
+    private double cilindrada;
     private int cv;
-    private int cilindrada;
-    private LocalDateTime createdAt;
+    private int stock;
 
     public EtiquetaAmbiental getEtiquetaAmbiental() {
         return switch (combustion) {
             case ELECTRICO -> EtiquetaAmbiental.CERO;
-            case HIBRIDO, GLP, GNC -> EtiquetaAmbiental.ECO;
-            case GASOLINA -> anio >= 2006 ? EtiquetaAmbiental.C
-                    : anio >= 2000 ? EtiquetaAmbiental.B : EtiquetaAmbiental.SIN_ETIQUETA;
-            case DIESEL -> anio >= 2015 ? EtiquetaAmbiental.C
-                    : anio >= 2006 ? EtiquetaAmbiental.B : EtiquetaAmbiental.SIN_ETIQUETA;
+            case HIBRIDO, GLP, GNC -> anio >= ANIO_ECO_HIBRIDO ? EtiquetaAmbiental.ECO : etiquetaGasolina();
+            case GASOLINA -> etiquetaGasolina();
+            case DIESEL -> etiquetaDiesel();
         };
+    }
+
+    private EtiquetaAmbiental etiquetaGasolina() {
+        if (anio >= ANIO_GASOLINA_C) {
+            return EtiquetaAmbiental.C;
+        } else if (anio >= ANIO_GASOLINA_B) {
+            return EtiquetaAmbiental.B;
+        }
+        return EtiquetaAmbiental.SIN_ETIQUETA;
+    }
+
+    private EtiquetaAmbiental etiquetaDiesel() {
+        if (anio >= ANIO_DIESEL_C) {
+            return EtiquetaAmbiental.C;
+        } else if (anio >= ANIO_DIESEL_B) {
+            return EtiquetaAmbiental.B;
+        }
+        return EtiquetaAmbiental.SIN_ETIQUETA;
     }
 }

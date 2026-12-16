@@ -1,6 +1,5 @@
 package es.etg.daw.dawes.addcar.coche.application.usecase;
 
-import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
 
 import es.etg.daw.dawes.addcar.coche.domain.model.Coche;
@@ -20,18 +19,14 @@ public class CreateCocheUseCase {
                 .foto(comando.foto())
                 .precio(comando.precio())
                 .anio(comando.anio())
-                .kilometros(comando.kilometros())
                 .combustion(comando.combustion())
                 .transmision(comando.transmision())
                 .traccion(comando.traccion())
                 .tipoCarroceria(comando.tipoCarroceria())
-                .estado(comando.estado())
                 .color(comando.color())
-                .puertas(comando.puertas())
-                .plazas(comando.plazas())
-                .cv(comando.cv())
                 .cilindrada(comando.cilindrada())
-                .createdAt(LocalDateTime.now())
+                .cv(comando.cv())
+                .stock(comando.stock())
                 .build();
 
         return cocheRepository.save(coche);

@@ -1,15 +1,13 @@
 package es.etg.daw.dawes.addcar.coche.application.command;
 
-import java.math.BigDecimal;
 import lombok.Getter;
 import lombok.AllArgsConstructor;
 import lombok.experimental.Accessors;
 
-import es.etg.daw.dawes.addcar.coche.domain.model.Combustion;
-import es.etg.daw.dawes.addcar.coche.domain.model.Estado;
-import es.etg.daw.dawes.addcar.coche.domain.model.TipoCarroceria;
 import es.etg.daw.dawes.addcar.coche.domain.model.Traccion;
+import es.etg.daw.dawes.addcar.coche.domain.model.Combustion;
 import es.etg.daw.dawes.addcar.coche.domain.model.Transmision;
+import es.etg.daw.dawes.addcar.coche.domain.model.TipoCarroceria;
 
 @Getter
 @AllArgsConstructor
@@ -19,17 +17,14 @@ public class CreateCocheCommand {
     private String marca;
     private String modelo;
     private String foto;
-    private BigDecimal precio;
+    private double precio;
     private int anio;
-    private int kilometros;
     private Combustion combustion;
     private Transmision transmision;
     private Traccion traccion;
     private TipoCarroceria tipoCarroceria;
-    private Estado estado;
     private String color;
-    private int puertas;
-    private int plazas;
+    private double cilindrada;
     private int cv;
-    private int cilindrada;
+    private int stock;
 }
